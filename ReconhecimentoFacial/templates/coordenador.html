@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/coordenador.css') }}">
+    <title>Área do Coordenador</title>
+</head>
+<body>
+    <header>
+        <h2>Área do Coordenador</h2>
+        <p>Bem-vindo! Você pode gerenciar registros e editar informações.</p>
+    </header>
+
+    <section>
+        <h3>📊 Relatórios intermediários</h3>
+        <p>Acompanhe o progresso dos projetos:</p>
+        <table>
+            <tr><th>ID</th><th>Nome</th><th>Status</th><th>Ações</th></tr>
+            <tr><td>001</td><td>Projeto Amazônia</td><td>Em andamento</td><td><button>Editar</button> <button>Aprovar</button></td></tr>
+            <tr><td>002</td><td>Cadastro Biométrico</td><td>Concluído</td><td><button>Editar</button> <button>Aprovar</button></td></tr>
+        </table>
+    </section>
+
+    <section>
+        <h3>📝 Atualizar registros</h3>
+        <form id="updateForm">
+            <label for="id">ID do Registro:</label>
+            <input type="text" id="id" required>
+            <label for="novoStatus">Novo status:</label>
+            <input type="text" id="novoStatus" required>
+            <button type="submit">Atualizar</button>
+        </form>
+        <p id="msg"></p>
+    </section>
+
+    <a href="{{ url_for('logout') }}" class="logout">Sair</a>
+
+    <script>
+        document.getElementById("updateForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const id = document.getElementById("id").value;
+            const status = document.getElementById("novoStatus").value;
+            document.getElementById("msg").innerText = `✅ Registro ${id} atualizado para "${status}" com sucesso!`;
+            e.target.reset();
+        });
+    </script>
+</body>
+</html>

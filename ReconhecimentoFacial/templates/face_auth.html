@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Autenticação Facial</title>
+  <style>
+    body{font-family:Arial;background:#f4f4f4;text-align:center;padding-top:40px;}
+    video{border:3px solid #000;border-radius:10px;width:420px;height:315px;background:#000;}
+    #status{margin-top:15px;font-weight:bold;font-size:18px;}
+    button{margin-top:15px;padding:10px 20px;font-size:16px;border:none;border-radius:8px;background:#007bff;color:#fff;cursor:pointer;}
+    button:hover{background:#0056b3;}
+  </style>
+</head>
+<body>
+  <h2>Validação Facial</h2>
+  <p>Olá, {{ usuario.nome }}. Posicione seu rosto na câmera.</p>
+  <video id="video" autoplay playsinline></video>
+  <canvas id="canvas" width="420" height="315" style="display:none;"></canvas>
+  <br>
+  <button id="captureBtn">Validar rosto</button>
+  <div id="status"></div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const btn = document.getElementById('captureBtn');
+    const statusDiv = document.getElementById('status');
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => video.srcObject = stream)
+      .catch(err => {
+        console.error(err);
+        statusDiv.textContent = 'Erro ao acessar câmera: ' + err.message;
+      });
+
+    btn.addEventListener('click', async () => {
+      statusDiv.textContent = 'Verificando rosto...';
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataURL = canvas.toDataURL('image/jpeg'); // JPEG 8-bit
+
+      try {
+        const resp = await fetch('{{ url_for("face_auth") }}', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image: dataURL })
+        });
+        const result = await resp.json();
+        console.log('Resposta servidor:', result);
+
+        if (resp.ok && result.success) {
+          statusDiv.innerHTML = '<span style="color:green;"> Rosto reconhecido! Redirecionando...</span>';
+          setTimeout(() => window.location.href = result.redirect_url, 1500);
+        } else {
+          statusDiv.innerHTML = '<span style="color:red;"> ' + (result.message || 'Falha na autenticação.') + '</span>';
+        }
+      } catch (e) {
+        console.error(e);
+        statusDiv.textContent = 'Erro ao enviar imagem.';
+      }
+    });
+  </script>
+</body>
+</html>

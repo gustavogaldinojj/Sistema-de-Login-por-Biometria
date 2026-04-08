@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles/register.css') }}">
+  <title>Cadastro com Biometria Facial</title>
+</head>
+<body>
+  <form id="registerForm">
+    <h2>Cadastro Facial</h2>
+
+    <label for="nome">Nome:</label>
+    <input type="text" name="nome" required>
+
+    <label for="sobrenome">Sobrenome:</label>
+    <input type="text" name="sobrenome" required>
+
+    <label for="user">Nome de Usuário:</label>
+    <input type="text" name="user" required>
+
+    <label for="nivel">Cargo:</label>
+    <select name="nivel" required>
+      <option value="assistente">Assistente</option>
+      <option value="coordenador">Coordenador</option>
+      <option value="diretor">Diretor</option>
+    </select>
+
+    <video id="video" autoplay></video>
+    <canvas id="canvas" style="display: none;"></canvas>
+
+    <button type="button" id="captureBtn">Capturar Rosto</button>
+    <button type="submit">Cadastrar</button>
+  </form>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const captureBtn = document.getElementById('captureBtn');
+    const registerForm = document.getElementById('registerForm');
+    let faceImage = null;
+
+    // Acessar câmera
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => video.srcObject = stream)
+      .catch(err => alert('Erro ao acessar a câmera: ' + err));
+
+    // Capturar imagem do vídeo
+    captureBtn.addEventListener('click', () => {
+      const context = canvas.getContext('2d');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      faceImage = canvas.toDataURL('image/jpeg');
+      alert('✅ Rosto capturado com sucesso!');
+    });
+
+    // Enviar dados para o Flask (em JSON)
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!faceImage) {
+        alert('Por favor, capture seu rosto antes de cadastrar.');
+        return;
+      }
+
+      const data = {
+        nome: registerForm.querySelector('[name="nome"]').value,
+        sobrenome: registerForm.querySelector('[name="sobrenome"]').value,
+        user: registerForm.querySelector('[name="user"]').value,
+        nivel: registerForm.querySelector('[name="nivel"]').value,
+        face_image: faceImage
+      };
+
+      try {
+        const res = await fetch('/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (result.success) {
+          alert(result.message);
+          window.location.href = '/login';
+        } else {
+          alert('Erro: ' + result.message);
+        }
+      } catch (err) {
+        alert('Erro na requisição: ' + err);
+      }
+    });
+  </script>
+</body>
+</html>

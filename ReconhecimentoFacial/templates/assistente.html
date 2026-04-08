@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/assistente.css') }}">
+    <title>Área do Assistente</title>
+</head>
+<body>
+    <header>
+        <h2>Área do Assistente</h2>
+        <p>Bem-vindo! Você possui permissões básicas de visualização e cadastro.</p>
+    </header>
+
+    <section id="visualizar">
+        <h3>📊 Relatórios básicos</h3>
+        <p>Aqui você pode visualizar informações gerais do sistema:</p>
+        <table>
+            <tr><th>ID</th><th>Nome</th><th>Status</th></tr>
+            <tr><td>001</td><td>Projeto Amazônia</td><td>Em andamento</td></tr>
+            <tr><td>002</td><td>Cadastro Biométrico</td><td>Concluído</td></tr>
+        </table>
+    </section>
+
+    <section id="cadastrar">
+        <h3>📝 Cadastro De Relatorios</h3>
+        <p>Preencha as informações abaixo para adicionar um novo registro:</p>
+        <form id="cadastroForm">
+            <label for="nome">Nome:</label><br>
+            <input type="text" id="nome" name="nome" required><br><br>
+
+            <label for="descricao">Descrição:</label><br>
+            <input type="text" id="descricao" name="descricao"><br><br>
+
+            <button type="submit">Cadastrar</button>
+        </form>
+        <p id="msg"></p>
+    </section>
+
+    <a href="{{ url_for('logout') }}" class="logout">Sair</a>
+
+    <script>
+        // Simula envio de cadastro simples (apenas visual)
+        document.getElementById("cadastroForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const nome = document.getElementById("nome").value;
+            const descricao = document.getElementById("descricao").value;
+
+            document.getElementById("msg").innerText = `✅ Registro '${nome}' adicionado com sucesso!`;
+            e.target.reset();
+        });
+    </script>
+</body>
+</html>

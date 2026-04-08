@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/login.css') }}">
+    <title>Login</title>
+</head>
+<body>
+    <form method="post" action="{{ url_for('login') }}">
+        <h2>Login</h2>
+
+        <label for="user">Usuário:</label>
+        <input type="text" id="user" name="user" required>
+
+        <label for="nivel">Cargo:</label>
+        <select id="nivel" name="nivel" required>
+            <option value="">Selecione o cargo</option>
+            <option value="assistente">Assistente</option>
+            <option value="coordenador">Coordenador</option>
+            <option value="diretor">Diretor</option>
+        </select>
+
+        <!-- Exibição das mensagens flash -->
+        <div class="container">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+
+        <div style="display: flex; justify-content: center;">
+            <button type="submit">Entrar</button>
+        </div>
+
+        <a href="{{ url_for('register') }}">Cadastre-se</a>
+    </form>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/diretor.css') }}">
+    <title>Área do Diretor</title>
+</head>
+<body>
+    <header>
+        <h2>Área do Diretor</h2>
+        <p>Bem-vindo! Você possui acesso total ao sistema.</p>
+    </header>
+
+    <section>
+        <h3>📋 Relatórios completos</h3>
+        <table>
+            <tr><th>ID</th><th>Nome</th><th>Status</th><th>Ações</th></tr>
+            <tr><td>001</td><td>Projeto Amazônia</td><td>Em andamento</td><td><button>Editar</button> <button class="delete-btn">Excluir</button></td></tr>
+            <tr><td>002</td><td>Cadastro Biométrico</td><td>Concluído</td><td><button>Editar</button> <button class="delete-btn">Excluir</button></td></tr>
+        </table>
+    </section>
+
+    <section>
+        <h3>👥 Gerenciar usuários</h3>
+        <form id="userForm">
+            <label for="nomeUser">Nome do usuário:</label>
+            <input type="text" id="nomeUser" required>
+            <label for="nivelUser">Cargo:</label>
+            <select id="nivelUser" required>
+                <option value="assistente">Assistente</option>
+                <option value="coordenador">Coordenador</option>
+                <option value="diretor">Diretor</option>
+            </select>
+            <button type="submit">Adicionar usuário</button>
+        </form>
+        <p id="msgUser"></p>
+    </section>
+
+    <a href="{{ url_for('logout') }}" class="logout">Sair</a>
+
+    <script>
+        document.getElementById("userForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+            const nome = document.getElementById("nomeUser").value;
+            const cargo = document.getElementById("nivelUser").value;
+            document.getElementById("msgUser").innerText = `✅ Usuário '${nome}' (${cargo}) adicionado com sucesso!`;
+            e.target.reset();
+        });
+    </script>
+</body>
+</html>
